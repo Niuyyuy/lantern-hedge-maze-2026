@@ -41,6 +41,7 @@ export function drawStage(ctx, state) {
   drawLanternLight(ctx, state, toX, toY);
   drawFloaters(ctx, state, toX, toY);
   drawGateCompass(ctx, state, toX, toY);
+  drawGateSign(ctx, state, toX, toY);
 }
 
 function visibleTiles(state, ctx) {
@@ -147,16 +148,27 @@ function drawGate(ctx, state, toX, toY) {
   const py = toY(c.y);
   const pulse = 0.72 + Math.sin(animT * 2.4) * 0.14;
   // Pillar of light, visible down the corridor.
-  const beam = ctx.createLinearGradient(px, py - TILE_PX * 3.4, px, py + TILE_PX);
+  const beam = ctx.createLinearGradient(px, py - TILE_PX * 3.6, px, py + TILE_PX);
   beam.addColorStop(0, 'rgba(255,227,161,0)');
-  beam.addColorStop(1, `rgba(255,211,106,${gateOpen ? 0.5 : 0.28})`);
+  beam.addColorStop(1, `rgba(255,211,106,${gateOpen ? 0.62 : 0.36})`);
   ctx.fillStyle = beam;
-  ctx.fillRect(px - TILE_PX * 0.62, py - TILE_PX * 3.4, TILE_PX * 1.24, TILE_PX * 4.4);
+  ctx.fillRect(px - TILE_PX * 0.78, py - TILE_PX * 3.6, TILE_PX * 1.56, TILE_PX * 4.6);
+  // A round halo so the exit reads even as a thumbnail.
+  const halo = ctx.createRadialGradient(px, py, 0, px, py, TILE_PX * 2.1);
+  halo.addColorStop(0, `rgba(255,214,110,${gateOpen ? 0.5 : 0.3})`);
+  halo.addColorStop(1, 'rgba(255,214,110,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(px, py, TILE_PX * 2.1, 0, Math.PI * 2);
+  ctx.fill();
   // Stone arch with a golden door.
-  ctx.fillStyle = '#6d6350';
-  roundRect(ctx, px - TILE_PX * 0.92, py - TILE_PX * 1.06, TILE_PX * 0.34, TILE_PX * 2.1, 7); ctx.fill();
-  roundRect(ctx, px + TILE_PX * 0.58, py - TILE_PX * 1.06, TILE_PX * 0.34, TILE_PX * 2.1, 7); ctx.fill();
-  roundRect(ctx, px - TILE_PX * 0.98, py - TILE_PX * 1.24, TILE_PX * 1.96, TILE_PX * 0.36, 9); ctx.fill();
+  ctx.fillStyle = '#7d7159';
+  roundRect(ctx, px - TILE_PX * 1.04, py - TILE_PX * 1.18, TILE_PX * 0.38, TILE_PX * 2.34, 8); ctx.fill();
+  roundRect(ctx, px + TILE_PX * 0.66, py - TILE_PX * 1.18, TILE_PX * 0.38, TILE_PX * 2.34, 8); ctx.fill();
+  roundRect(ctx, px - TILE_PX * 1.1, py - TILE_PX * 1.38, TILE_PX * 2.2, TILE_PX * 0.4, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,227,161,.55)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, px - TILE_PX * 1.1, py - TILE_PX * 1.38, TILE_PX * 2.2, TILE_PX * 0.4, 10); ctx.stroke();
   const doorGrad = ctx.createLinearGradient(px, py - TILE_PX, px, py + TILE_PX);
   if (gateOpen) {
     doorGrad.addColorStop(0, '#fff6d8');
@@ -166,8 +178,12 @@ function drawGate(ctx, state, toX, toY) {
     doorGrad.addColorStop(1, '#5f4712');
   }
   ctx.fillStyle = doorGrad;
-  roundRect(ctx, px - TILE_PX * 0.56, py - TILE_PX * 0.88, TILE_PX * 1.12, TILE_PX * 1.92, 22);
+  roundRect(ctx, px - TILE_PX * 0.65, py - TILE_PX * 0.98, TILE_PX * 1.3, TILE_PX * 2.14, 26);
   ctx.fill();
+  ctx.strokeStyle = gateOpen ? '#fff3cf' : 'rgba(242,193,78,.8)';
+  ctx.lineWidth = 3;
+  roundRect(ctx, px - TILE_PX * 0.65, py - TILE_PX * 0.98, TILE_PX * 1.3, TILE_PX * 2.14, 26);
+  ctx.stroke();
   ctx.strokeStyle = 'rgba(90,64,10,.8)';
   ctx.lineWidth = 3;
   for (const off of [-0.28, 0, 0.28]) {
@@ -178,10 +194,10 @@ function drawGate(ctx, state, toX, toY) {
   }
   // Seed sockets across the lintel: filled as sunseeds are gathered.
   for (let i = 0; i < 3; i++) {
-    const sx = px + (i - 1) * TILE_PX * 0.42;
-    const sy = py - TILE_PX * 1.06;
+    const sx = px + (i - 1) * TILE_PX * 0.48;
+    const sy = py - TILE_PX * 1.18;
     ctx.beginPath();
-    ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+    ctx.arc(sx, sy, 9.5, 0, Math.PI * 2);
     ctx.fillStyle = i < state.seeds ? PALETTE.goldSoft : 'rgba(30,24,10,.75)';
     ctx.fill();
     ctx.strokeStyle = PALETTE.gold;
@@ -192,10 +208,28 @@ function drawGate(ctx, state, toX, toY) {
   ctx.globalAlpha = pulse;
   ctx.fillStyle = PALETTE.goldSoft;
   ctx.beginPath();
-  ctx.arc(px, py - TILE_PX * 0.1, gateOpen ? 17 : 10, 0, Math.PI * 2);
+  ctx.arc(px, py - TILE_PX * 0.1, gateOpen ? 20 : 12, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
-  label(ctx, gateOpen ? '✦ GOLDEN GATE — OPEN ✦' : 'GOLDEN GATE · 3 SUNSEEDS', px, py + TILE_PX * 1.42, 14, PALETTE.goldSoft, true);
+}
+
+// The gate sign is drawn last, on its own plate, and steps sideways away
+// from the keeper so the two never sit on top of each other.
+function drawGateSign(ctx, state, toX, toY) {
+  const c = cellCentre(state.maze.gate.cx, state.maze.gate.cy);
+  const px = toX(c.x);
+  const py = toY(c.y);
+  if (px < -90 || py < -90 || px > ctx.canvas.width + 90 || py > ctx.canvas.height + 90) return;
+  const keeperX = toX(state.player.x);
+  const keeperY = toY(state.player.y);
+  let signX = px;
+  let signY = py + TILE_PX * 1.62;
+  if (Math.abs(keeperX - px) < TILE_PX * 2.6 && Math.abs(keeperY - signY) < TILE_PX * 1.9) {
+    signX = px + (keeperX <= px ? TILE_PX * 1.9 : -TILE_PX * 1.9);
+  }
+  signX = Math.min(Math.max(signX, 118), ctx.canvas.width - 118);
+  signY = Math.min(Math.max(signY, 24), ctx.canvas.height - 24);
+  label(ctx, state.gateOpen ? '✦ GOLDEN GATE — OPEN ✦' : 'GOLDEN GATE · 3 SUNSEEDS', signX, signY, 15, PALETTE.goldSoft, true);
 }
 
 function drawItems(ctx, state, toX, toY) {
@@ -223,7 +257,14 @@ function glowDot(ctx, px, py, radius, colour) {
 }
 
 function drawSunseed(ctx, px, py, t) {
-  glowDot(ctx, px, py, 44, 'rgba(255,205,84,.55)');
+  glowDot(ctx, px, py, 58, 'rgba(255,205,84,.62)');
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,223,142,.75)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(px, py, 27 + Math.sin(t * 3) * 2.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
   ctx.save();
   ctx.translate(px, py);
   ctx.rotate(Math.sin(t * 1.8) * 0.16);
@@ -329,10 +370,10 @@ function drawThorns(ctx, state, toX, toY) {
 function drawRoute(ctx, state, toX, toY) {
   if (!state.route || state.route.length < 2) return;
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,227,161,.85)';
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(255,227,161,.95)';
+  ctx.lineWidth = 5.5;
   ctx.lineCap = 'round';
-  ctx.setLineDash([1, 13]);
+  ctx.setLineDash([1, 12]);
   ctx.beginPath();
   ctx.moveTo(toX(state.player.x), toY(state.player.y));
   for (const point of state.route) ctx.lineTo(toX(point.x), toY(point.y));
@@ -353,9 +394,25 @@ function drawKeeper(ctx, state, toX, toY) {
   const py = toY(p.y);
   const bob = p.moving ? Math.abs(Math.sin(p.walkPhase)) * 3.4 : Math.sin(state.animT * 2) * 1.1;
   const lean = p.dirX * 0.1;
+  // A breathing gold ring at the keeper's feet: "you" at a glance.
+  const ringPulse = 1 + Math.sin(state.animT * 3.2) * 0.07;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,211,106,.28)';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.ellipse(px, py + 19, 30 * ringPulse, 12.5 * ringPulse, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,227,161,.95)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(px, py + 19, 30 * ringPulse, 12.5 * ringPulse, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  glowDot(ctx, px, py - 4, 52, 'rgba(255,214,110,.34)');
   ctx.save();
   ctx.translate(px, py - bob);
   ctx.rotate(lean);
+  ctx.scale(1.14, 1.14);
   // Soft shadow stays on the stones.
   ctx.fillStyle = 'rgba(0,0,0,.34)';
   ctx.beginPath();
@@ -440,8 +497,8 @@ function drawLanternLight(ctx, state, toX, toY) {
   const radius = 235 + state.oil * 215;
   const shade = ctx.createRadialGradient(px, py, radius * 0.34, px, py, radius * 1.55);
   shade.addColorStop(0, 'rgba(5,10,16,0)');
-  shade.addColorStop(0.62, 'rgba(5,10,16,.18)');
-  shade.addColorStop(1, 'rgba(4,8,14,.62)');
+  shade.addColorStop(0.62, 'rgba(5,10,16,.13)');
+  shade.addColorStop(1, 'rgba(4,8,14,.5)');
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, width, height);
   ctx.save();
@@ -505,8 +562,8 @@ function drawGateCompass(ctx, state, toX, toY) {
   const gy = toY(gate.y);
   const { width, height } = ctx.canvas;
   if (gx > 40 && gx < width - 40 && gy > 40 && gy < height - 40) return;
-  const cx = Math.min(Math.max(gx, 52), width - 52);
-  const cy = Math.min(Math.max(gy, 52), height - 52);
+  const cx = Math.min(Math.max(gx, 64), width - 64);
+  const cy = Math.min(Math.max(gy, 56), height - 64);
   const angle = Math.atan2(gy - cy, gx - cx);
   ctx.save();
   ctx.translate(cx, cy);
@@ -523,7 +580,7 @@ function drawGateCompass(ctx, state, toX, toY) {
   ctx.fill();
   ctx.restore();
   const cellsAway = Math.round(Math.abs(state.maze.gate.cx - state.playerCell.cx) + Math.abs(state.maze.gate.cy - state.playerCell.cy));
-  label(ctx, `GATE · ${cellsAway}`, cx, cy + 30, 12, PALETTE.goldSoft, true);
+  label(ctx, `✦ GATE · ${cellsAway}`, cx, cy + 32, 13, PALETTE.goldSoft, true);
 }
 
 export function label(ctx, text, x, y, size, colour, bold = false) {
@@ -532,8 +589,8 @@ export function label(ctx, text, x, y, size, colour, bold = false) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (bold) { // a dark plate keeps gold lettering readable over stone
-    const w = ctx.measureText(text).width + 18;
-    ctx.fillStyle = 'rgba(10,18,12,.72)';
+    const w = ctx.measureText(text).width + 20;
+    ctx.fillStyle = 'rgba(10,18,12,.86)';
     roundRect(ctx, x - w / 2, y - size * 0.78, w, size * 1.56, size * 0.7);
     ctx.fill();
     ctx.strokeStyle = 'rgba(242,193,78,.35)';

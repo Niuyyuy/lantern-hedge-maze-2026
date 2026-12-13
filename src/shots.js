@@ -79,20 +79,30 @@ function routeTo(state, cx, cy) {
 }
 
 function stageStart(state, api) {
+  // The cover scene: already deep into garden 1 — map half inked, one
+  // sunseed in the satchel, chalk route dotted toward the next one.
   api.loadGarden(0);
-  const dist = inkToDepth(state, 7);
-  const here = cellAtDepth(state, dist, 5);
+  const dist = cellDistances(state.maze, state.maze.start.cx, state.maze.start.cy);
+  const maxDepth = Math.max(...dist);
+  inkToDepth(state, Math.round(maxDepth * 0.58));
+  const here = cellAtDepth(state, dist, Math.round(maxDepth * 0.46));
   placeKeeper(state, api, here.cx, here.cy);
-  const [firstSeed] = seedItemsByDepth(state, dist);
-  routeTo(state, firstSeed.cx, firstSeed.cy);
+  const seeds = seedItemsByDepth(state, dist);
+  seeds[0].taken = true;
+  state.seeds = 1;
+  let fliesTaken = 0;
+  for (const item of state.maze.items) {
+    if (item.kind === 'firefly' && fliesTaken < 4) { item.taken = true; fliesTaken++; }
+  }
+  routeTo(state, seeds[1].cx, seeds[1].cy);
   state.phase = 'playing';
-  state.time = 12.4;
-  state.steps = 21;
-  state.oil = 0.93;
-  state.score = 50;
-  state.fireflies = 2;
+  state.time = 41.6;
+  state.steps = 96;
+  state.oil = 0.79;
+  state.score = 265;
+  state.fireflies = 4;
   api.els.overlay.classList.add('hidden');
-  api.showBanner('GARDEN 1', 'First Furrow', 'Gather 3 sunseeds — the gate glow is marked on your map.', 99);
+  api.els.banner.classList.add('hidden');
 }
 
 function stageMid(state, api) {
@@ -100,7 +110,7 @@ function stageMid(state, api) {
   const dist = cellDistances(state.maze, state.maze.start.cx, state.maze.start.cy);
   const maxDepth = Math.max(...dist);
   const here = cellAtDepth(state, dist, Math.round(maxDepth * 0.52));
-  inkToDepth(state, here.d + 3);
+  inkToDepth(state, here.d + 6);
   placeKeeper(state, api, here.cx, here.cy);
   const seeds = seedItemsByDepth(state, dist);
   seeds[0].taken = true;
@@ -149,7 +159,8 @@ function stageExit(state, api) {
   state.fireflies = 9;
   state.shearsHeld = 1;
   api.els.overlay.classList.add('hidden');
-  api.showBanner('THE GATE IS OPEN', 'Follow the golden light', 'Three sunseeds hum in your satchel.', 99);
+  // No banner here: the open gate and its sign carry the scene.
+  api.els.banner.classList.add('hidden');
 }
 
 function stageFinish(state, api) {

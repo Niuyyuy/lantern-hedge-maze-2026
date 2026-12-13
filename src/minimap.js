@@ -47,7 +47,7 @@ export function drawMinimap(ctx, state) {
     for (let tx = 0; tx < maze.cols; tx++) {
       if (!tileExplored(state, tx, ty)) continue;
       const hedge = tileAt(maze, tx, ty) === TILE_HEDGE;
-      ctx.fillStyle = hedge ? '#274d31' : '#e9dcba';
+      ctx.fillStyle = hedge ? '#1d4228' : '#f4e7c2';
       ctx.fillRect(px(tx), py(ty), scale + 0.6, scale + 0.6);
       if (hedge && scale > 7) {
         ctx.fillStyle = 'rgba(121,189,125,.55)';
@@ -58,9 +58,9 @@ export function drawMinimap(ctx, state) {
 
   // Chalk route, when the keeper is strolling to a clicked path.
   if (state.route && state.route.length) {
-    ctx.strokeStyle = 'rgba(146,96,18,.9)';
-    ctx.lineWidth = 2.2;
-    ctx.setLineDash([1, 5]);
+    ctx.strokeStyle = 'rgba(150,92,8,.98)';
+    ctx.lineWidth = 3.4;
+    ctx.setLineDash([1, 6]);
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(px(state.player.x), py(state.player.y));
@@ -74,7 +74,7 @@ export function drawMinimap(ctx, state) {
     if (item.taken || !explored[item.cy * maze.wide + item.cx]) continue;
     const ix = px(item.cx * 2 + 1.5);
     const iy = py(item.cy * 2 + 1.5);
-    if (item.kind === 'seed') mapDot(ctx, ix, iy, 6.5, '#e9a916', '#8a5f05');
+    if (item.kind === 'seed') mapDot(ctx, ix, iy, 7.4, '#f0b41e', '#7a5205');
     else if (item.kind === 'oil') mapDot(ctx, ix, iy, 4.6, '#2c7a6b', '#17473e');
     else if (item.kind === 'shears') mapDot(ctx, ix, iy, 4.6, '#7c8a99', '#44505c');
   }
@@ -97,18 +97,23 @@ export function drawMinimap(ctx, state) {
   // The keeper, with a facing tick.
   const youX = px(state.player.x);
   const youY = py(state.player.y);
-  const halo = ctx.createRadialGradient(youX, youY, 0, youX, youY, 17);
-  halo.addColorStop(0, 'rgba(242,193,78,.75)');
+  const halo = ctx.createRadialGradient(youX, youY, 0, youX, youY, 21);
+  halo.addColorStop(0, 'rgba(242,193,78,.85)');
   halo.addColorStop(1, 'rgba(242,193,78,0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(youX, youY, 17, 0, Math.PI * 2);
+  ctx.arc(youX, youY, 21, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#fff7dd';
-  ctx.strokeStyle = '#8a5f05';
+  ctx.strokeStyle = 'rgba(122,82,5,.8)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(youX, youY, 5.6, 0, Math.PI * 2);
+  ctx.arc(youX, youY, 10.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#fff7dd';
+  ctx.strokeStyle = '#8a5f05';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(youX, youY, 6.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.strokeStyle = '#8a5f05';
@@ -177,28 +182,28 @@ function ring(ctx, x, y, radius, colour) {
 
 function drawMapGate(ctx, state, x, y) {
   const pulse = 1 + Math.sin(state.animT * 3) * 0.12;
-  const halo = ctx.createRadialGradient(x, y, 0, x, y, 22 * pulse);
-  halo.addColorStop(0, state.gateOpen ? 'rgba(255,205,84,.95)' : 'rgba(233,169,22,.6)');
+  const halo = ctx.createRadialGradient(x, y, 0, x, y, 27 * pulse);
+  halo.addColorStop(0, state.gateOpen ? 'rgba(255,205,84,.98)' : 'rgba(233,169,22,.72)');
   halo.addColorStop(1, 'rgba(233,169,22,0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(x, y, 22 * pulse, 0, Math.PI * 2);
+  ctx.arc(x, y, 27 * pulse, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = state.gateOpen ? '#ffd968' : '#c98f1f';
   ctx.strokeStyle = '#7a5205';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(x - 8, y + 9);
-  ctx.lineTo(x - 8, y - 3);
-  ctx.quadraticCurveTo(x, y - 13, x + 8, y - 3);
-  ctx.lineTo(x + 8, y + 9);
+  ctx.moveTo(x - 10, y + 11);
+  ctx.lineTo(x - 10, y - 4);
+  ctx.quadraticCurveTo(x, y - 16, x + 10, y - 4);
+  ctx.lineTo(x + 10, y + 11);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#5f4712';
-  ctx.font = 'bold 10px Georgia, serif';
+  ctx.fillStyle = '#4a3608';
+  ctx.font = 'bold 11px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('GATE', x, y + 21);
+  ctx.fillText('GATE', x, y + 25);
 }
 
 function drawCompass(ctx, x, y) {
